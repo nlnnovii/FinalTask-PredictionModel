@@ -157,10 +157,10 @@ def evaluate_model(model, X_test, y_test, model_name="Model", plot_cm=False):
     else:
         y_proba = model.decision_function(X_test)
         y_proba = (y_proba - y_proba.min()) / (y_proba.max() - y_proba.min())
-    
+
     # --- Predictions ---
     y_pred = model.predict(X_test)
-    
+
     # --- Metrics ---
     acc = accuracy_score(y_test, y_pred)
     prec = precision_score(y_test, y_pred)
@@ -168,7 +168,7 @@ def evaluate_model(model, X_test, y_test, model_name="Model", plot_cm=False):
     f1 = f1_score(y_test, y_pred)
     roc = roc_auc_score(y_test, y_proba)
     ap = average_precision_score(y_test, y_proba)
-    
+
     results.append({
         "Model": model_name,
         "Accuracy": acc,
@@ -178,12 +178,12 @@ def evaluate_model(model, X_test, y_test, model_name="Model", plot_cm=False):
         "ROC-AUC": roc,
         "Avg Precision": ap
     })
-    
+
     # --- Print report ---
     print(f"\n=== {model_name} ===")
     print(classification_report(y_test, y_pred))
     print(f"ROC-AUC: {roc:.4f} | Average Precision: {ap:.4f}")
-    
+
     # --- Confusion Matrix (opsional) ---
     if plot_cm:
         cm = confusion_matrix(y_test, y_pred)
@@ -192,7 +192,7 @@ def evaluate_model(model, X_test, y_test, model_name="Model", plot_cm=False):
         plt.xlabel("Predicted")
         plt.ylabel("Actual")
         plt.show()
-    
+
     return y_proba
 
 # ===============================
@@ -201,7 +201,7 @@ def evaluate_model(model, X_test, y_test, model_name="Model", plot_cm=False):
 plt.figure(figsize=(8,6))
 
 for name, model in models.items():
-    y_proba = evaluate_model(model, X_test, y_test, name, plot_cm=False)  # jangan show CM disini
+    y_proba = evaluate_model(model, X_test, y_test, name, plot_cm=False)
     fpr, tpr, _ = roc_curve(y_test, y_proba)
     auc = roc_auc_score(y_test, y_proba)
     plt.plot(fpr, tpr, label=f"{name} (AUC={auc:.2f})")
@@ -238,7 +238,7 @@ plt.legend()
 plt.show()
 
 # ===============================
-# Summary Table (rapi dengan Styler)
+# Summary Table
 # ===============================
 results_df = pd.DataFrame(results).round(4)
 results_df = results_df.sort_values(by="ROC-AUC", ascending=False).reset_index(drop=True)
